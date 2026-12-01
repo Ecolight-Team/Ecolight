@@ -1,4 +1,5 @@
 // model/Habitacion.kt
+package com.example.ecolight.model
 data class Habitacion(val id: Int, var nombre: String, var potenciaW: Int,
                       var encendida: Boolean = false, var horaEncendido: Long? = null)
 data class Evento(val hora: Long, val idHabitacion: Int, val accion: String)
