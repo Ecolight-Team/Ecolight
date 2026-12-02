@@ -1,4 +1,6 @@
 package comunicacion
+import com.example.ecolight.comunicacion.DispositivoService
+import com.example.ecolight.comunicacion.Resultado
 import kotlinx.coroutines.delay
 
 class HttpDispositivoService : DispositivoService {
