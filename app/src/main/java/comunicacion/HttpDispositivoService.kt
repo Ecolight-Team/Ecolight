@@ -1,3 +1,5 @@
+package comunicacion
+import kotlinx.coroutines.delay
 
 class HttpDispositivoService : DispositivoService {
 
