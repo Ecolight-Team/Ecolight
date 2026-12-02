@@ -10,3 +10,7 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# Gson guarda estas clases usando los nombres de sus campos.
+# Sin esto, en la versión release R8 los renombra y los datos guardados se pierden.
+-keep class com.example.ecolight.model.** { *; }
+-keep class com.example.ecolight.datos.RegistroDia { *; }

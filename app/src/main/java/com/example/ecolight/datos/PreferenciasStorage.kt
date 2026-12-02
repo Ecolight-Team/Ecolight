@@ -5,9 +5,18 @@ import com.example.ecolight.model.Evento
 import com.example.ecolight.model.Habitacion
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+
+/**
+ * Consumo acumulado de un día.
+ * - tiempoMs y kwh: por id de habitación, sólo de tramos ya cerrados (luz apagada).
+ * - kwhEliminadas: consumo de hoy de habitaciones que se eliminaron, para que no desaparezca del total.
+ */
+data class RegistroDia(
+    val dia: String,
+    val tiempoMs: Map<Int, Long> = emptyMap(),
+    val kwh: Map<Int, Double> = emptyMap(),
+    val kwhEliminadas: Double = 0.0
+)
 
 class PreferenciasStorage(context: Context) {
 
@@ -19,19 +28,20 @@ class PreferenciasStorage(context: Context) {
     }
 
     fun cargarHabitaciones(): List<Habitacion> {
-        val json = prefs.getString(KEY_HABITACIONES, null) ?: return habitacionesIniciales()
+        val json = prefs.getString(KEY_HABITACIONES, null) ?: return HABITACIONES_INICIALES
         val tipo = object : TypeToken<List<Habitacion>>() {}.type
         return runCatching { gson.fromJson<List<Habitacion>>(json, tipo) }.getOrNull()
-            ?: habitacionesIniciales()
+            ?: HABITACIONES_INICIALES
     }
 
     fun guardarTarifa(tarifaPorKwh: Double) {
-        prefs.edit().putFloat(KEY_TARIFA, tarifaPorKwh.toFloat()).apply()
+        // Se guarda como texto para no perder decimales (Float los redondea).
+        prefs.edit().putString(KEY_TARIFA, tarifaPorKwh.toString()).apply()
     }
 
     fun cargarTarifa(): Double {
-        val valor = prefs.getFloat(KEY_TARIFA, 200f).toDouble()
-        return if (valor > 0.0) valor else 200.0
+        val valor = prefs.getString(KEY_TARIFA, null)?.toDoubleOrNull() ?: TARIFA_INICIAL
+        return if (valor > 0.0) valor else TARIFA_INICIAL
     }
 
     fun guardarEventos(eventos: List<Evento>) {
@@ -45,45 +55,31 @@ class PreferenciasStorage(context: Context) {
             ?: emptyList()
     }
 
-    fun cargarTiempoDiarioMs(ahoraMs: Long = System.currentTimeMillis()): MutableMap<Int, Long> {
-        val hoy = claveDia(ahoraMs)
-        val diaGuardado = prefs.getString(KEY_DIA_ACTUAL, null)
-        if (diaGuardado != hoy) {
-            prefs.edit()
-                .putString(KEY_DIA_ACTUAL, hoy)
-                .putString(KEY_TIEMPO_DIARIO, gson.toJson(emptyMap<Int, Long>()))
-                .apply()
-            return mutableMapOf()
-        }
-        val json = prefs.getString(KEY_TIEMPO_DIARIO, null) ?: return mutableMapOf()
-        val tipo = object : TypeToken<MutableMap<Int, Long>>() {}.type
-        return runCatching { gson.fromJson<MutableMap<Int, Long>>(json, tipo) }.getOrNull()
-            ?: mutableMapOf()
+    fun guardarRegistroDia(registro: RegistroDia) {
+        prefs.edit().putString(KEY_REGISTRO_DIA, gson.toJson(registro)).apply()
     }
 
-    fun guardarTiempoDiarioMs(tiemposPorHabitacion: Map<Int, Long>, ahoraMs: Long = System.currentTimeMillis()) {
-        prefs.edit()
-            .putString(KEY_DIA_ACTUAL, claveDia(ahoraMs))
-            .putString(KEY_TIEMPO_DIARIO, gson.toJson(tiemposPorHabitacion))
-            .apply()
+    /** Devuelve el registro guardado, o null si no hay. El repositorio revisa si es de hoy. */
+    fun cargarRegistroDia(): RegistroDia? {
+        val json = prefs.getString(KEY_REGISTRO_DIA, null) ?: return null
+        return runCatching { gson.fromJson(json, RegistroDia::class.java) }.getOrNull()
     }
-
-    private fun claveDia(ms: Long): String {
-        return SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(ms))
-    }
-
-    private fun habitacionesIniciales(): List<Habitacion> = listOf(
-        Habitacion(id = 1, nombre = "Living", potenciaW = 12),
-        Habitacion(id = 2, nombre = "Dormitorio", potenciaW = 9),
-        Habitacion(id = 3, nombre = "Cocina", potenciaW = 15),
-        Habitacion(id = 4, nombre = "Baño", potenciaW = 9)
-    )
 
     companion object {
         private const val KEY_HABITACIONES = "habitaciones_json"
-        private const val KEY_TARIFA = "tarifa_kwh"
+        private const val KEY_TARIFA = "tarifa_kwh_texto"
         private const val KEY_EVENTOS = "eventos_json"
-        private const val KEY_DIA_ACTUAL = "dia_actual"
-        private const val KEY_TIEMPO_DIARIO = "tiempo_diario_json"
+        private const val KEY_REGISTRO_DIA = "registro_dia_json"
+
+        /** Valores iniciales: los mismos que muestra la interfaz. */
+        const val TARIFA_INICIAL = 180.0
+
+        val HABITACIONES_INICIALES = listOf(
+            Habitacion(id = 1, nombre = "Living", potenciaW = 9.0),
+            Habitacion(id = 2, nombre = "Dormitorio", potenciaW = 9.0),
+            Habitacion(id = 3, nombre = "Cocina", potenciaW = 12.0),
+            Habitacion(id = 4, nombre = "Baño", potenciaW = 7.0),
+            Habitacion(id = 5, nombre = "Patio", potenciaW = 15.0)
+        )
     }
 }
