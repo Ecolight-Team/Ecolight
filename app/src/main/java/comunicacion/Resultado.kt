@@ -9,4 +9,3 @@ sealed class Resultado {
         val codigo: String
     ) : Resultado()
 }
-
