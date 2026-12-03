@@ -20,6 +20,7 @@ interface DispositivoService {
     /** Apaga todas las luces (Modo Salida). */
     suspend fun apagarTodo(): Resultado
 
+
     /** Luz ambiental del LDR, de 0 a 100 %. */
     suspend fun leerLdr(): Int
 
