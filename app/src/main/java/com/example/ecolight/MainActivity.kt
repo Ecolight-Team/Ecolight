@@ -690,8 +690,19 @@ fun EcoLightApp() {
                                     label = { Text("Nueva tarifa (CLP/kWh)") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedTextColor = Color.White,
+                                        unfocusedTextColor = Color.White,
+                                        focusedLabelColor = accentPink,
+                                        unfocusedLabelColor = Color.LightGray,
+                                        cursorColor = accentPink,
+                                        focusedBorderColor = accentPink,
+                                        unfocusedBorderColor = Color.Gray
+                                    )
                                 )
+
+
                                 Button(
                                     onClick = {
                                         val valor = campoTarifa.replace(",", ".").toDoubleOrNull() ?: 0.0
