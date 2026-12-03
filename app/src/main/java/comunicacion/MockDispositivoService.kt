@@ -1,5 +1,8 @@
 package comunicacion
 
+import com.example.ecolight.comunicacion.DispositivoService
+import com.example.ecolight.comunicacion.EstadoDispositivo
+import com.example.ecolight.comunicacion.Resultado
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
@@ -21,7 +24,6 @@ class MockDispositivoService(
         id: Int,
         encender: Boolean
     ): Resultado {
-
         delay(300)
 
         if (id !in idsValidos()) {
@@ -41,7 +43,6 @@ class MockDispositivoService(
 
     // Apagar todas las luces
     override suspend fun apagarTodo(): Resultado {
-
         delay(300)
 
         if (hayError()) {
@@ -55,15 +56,36 @@ class MockDispositivoService(
         return Resultado.Ok("Todas las luces apagadas")
     }
 
-    // Simular el sensor LDR
-    override fun leerLdr(): Int {
-
+    // Simular el sensor LDR (0 a 100 %)
+    override suspend fun leerLdr(): Int {
+        delay(300)
         return Random.nextInt(0, 101)
     }
 
-    // Consultar los estados de las luces
-    fun obtenerEstados(): Map<Int, Boolean> {
+    override suspend fun consultarEstado(): EstadoDispositivo? {
+        TODO("Not yet implemented")
+    }
 
+    // Simular GET /estado: devuelve null si el dispositivo no responde
+    override suspend fun obtenerEstado(): EstadoDispositivo? {
+        delay(300)
+
+        if (hayError()) {
+            return null
+        }
+
+        val mapaActual = idsValidos().associateWith { id ->
+            estadosLuces[id] ?: false
+        }
+
+        return EstadoDispositivo(
+            luces = mapaActual,
+            luzAmbiental = Random.nextInt(0, 101)
+        )
+    }
+
+    // Consultar los estados actuales en memoria
+    fun obtenerEstados(): Map<Int, Boolean> {
         return estadosLuces.toMap()
     }
 }
