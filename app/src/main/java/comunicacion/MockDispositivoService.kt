@@ -67,7 +67,7 @@ class MockDispositivoService(
     }
 
     // Simular GET /estado: devuelve null si el dispositivo no responde
-    override suspend fun obtenerEstado(): EstadoDispositivo? {
+    suspend fun obtenerEstado(): EstadoDispositivo? {
         delay(300)
 
         if (hayError()) {

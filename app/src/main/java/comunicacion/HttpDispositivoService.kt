@@ -1,5 +1,6 @@
 package comunicacion
 import com.example.ecolight.comunicacion.DispositivoService
+import com.example.ecolight.comunicacion.EstadoDispositivo
 import com.example.ecolight.comunicacion.Resultado
 import kotlinx.coroutines.delay
 
@@ -22,10 +23,13 @@ class HttpDispositivoService : DispositivoService {
         return Resultado.Error("HTTP_NO_IMPLEMENTADO")
     }
 
-    override fun leerLdr(): Int {
-
+    override suspend fun leerLdr(): Int {
         // Futuro: GET /estado
 
         return 0
+    }
+
+    override suspend fun consultarEstado(): EstadoDispositivo? {
+        TODO("Not yet implemented")
     }
 }
