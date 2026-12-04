@@ -486,7 +486,7 @@ fun EcoLightApp() {
                                     if (res is Resultado.Ok) {
                                         snackbarHostState.showSnackbar("Todas las luces apagadas")
                                     } else if (res is Resultado.Error) {
-                                        snackbarHostState.showSnackbar(res.mensaje)
+                                        snackbarHostState.showSnackbar(res.mensaje.ifBlank {"El dispositivo no responde, intenta de nuevo"})
                                     }
                                 }
                             },
