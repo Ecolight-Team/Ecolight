@@ -387,7 +387,7 @@ fun EcoLightApp() {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(habitaciones, key = { it.id }) { hab ->
-                                val segundosDesdeEncendido = repo.tiempoDesdeEncendidoMs(hab.id) / 1000L
+                                val segundosDesdeEncendido = remember(pulsoTiempo, hab) { repo.tiempoDesdeEncendidoMs(hab.id) / 1000L }
 
                                 Card(
                                     colors = CardDefaults.cardColors(containerColor = cardDark),
