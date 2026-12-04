@@ -833,7 +833,16 @@ fun EcoLightApp() {
                                 },
                                 label = { Text("Nombre") },
                                 singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White,
+                                    focusedLabelColor = accentPink,
+                                    unfocusedLabelColor = Color.LightGray,
+                                    cursorColor = accentPink,
+                                    focusedBorderColor = accentPink,
+                                    unfocusedBorderColor = Color.Gray
+                                )
                             )
                             OutlinedTextField(
                                 value = campoPotencia,
@@ -844,7 +853,16 @@ fun EcoLightApp() {
                                 label = { Text("Potencia (W)") },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White,
+                                    focusedLabelColor = accentPink,
+                                    unfocusedLabelColor = Color.LightGray,
+                                    cursorColor = accentPink,
+                                    focusedBorderColor = accentPink,
+                                    unfocusedBorderColor = Color.Gray
+                                )
                             )
                             if (errorFormulario != null) {
                                 Text(
